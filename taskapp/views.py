@@ -1,3 +1,6 @@
+from django.shortcuts import render
+from django.contrib.auth.models import User
+from .models import Profile
 def register(request):
     #return render(request, 'register.html')
     if request.method == 'POST':
@@ -35,3 +38,15 @@ def register(request):
         return render(request, 'profile/register.html', {'message': 'User registered successfully!'})
     else:
         return render(request, 'profile/register.html')
+    
+def login_view(request):
+    # Temporary placeholder view
+     return render(request, 'profile/register.html') 
+
+
+def dashboard(request):
+    return render(request, 'profile/dashboard.html')
+
+
+def logout_view(request):
+    return render(request, 'profile/register.html')
