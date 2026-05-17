@@ -3,57 +3,143 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
+    <meta name="description" content="User registration page">
+    <title>Register - Task App</title>
     {% load static %}
     <link rel="stylesheet" type="text/css" href="{% static 'css/main.css' %}">
 </head>
 <body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-brand">
+                <h1>Task App</h1>
+            </div>
+            <ul class="nav-links">
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <span class="user-name">{{ user.username }}</span>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'user_list' %}" class="nav-link">Users</a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{% url 'logout' %}" class="nav-link nav-logout">Logout</a>
+                    </li>
+                {% else %}
+                    <li class="nav-item">
+                        <a href="{% url 'login' %}" class="nav-link">Login</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
     <div class="form-container">
-        <h2>Register</h2>
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
+        <div class="form-wrapper">
+            <h2>Create Account</h2>
             
-            <div class="form-group">
-                <label for="firstName">First Name:</label>
-                <input type="text" id="firstName" name="first_name" required>
-            </div>
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                
+                <!-- Name Fields -->
+                <div class="form-group">
+                    <label for="firstName">First Name</label>
+                    <input 
+                        type="text" 
+                        id="firstName" 
+                        name="first_name" 
+                        placeholder="John"
+                        aria-label="First name"
+                        required>
+                </div>
 
-            <div class="form-group">
-                <label for="lastName">Last Name:</label>
-                <input type="text" id="lastName" name="last_name" required>
-            </div>
+                <div class="form-group">
+                    <label for="lastName">Last Name</label>
+                    <input 
+                        type="text" 
+                        id="lastName" 
+                        name="last_name" 
+                        placeholder="Doe"
+                        aria-label="Last name"
+                        required>
+                </div>
 
-            <div class="form-group">
-                <label for="email">Email:</label>
-                <input type="email" id="email" name="email" required>
-            </div>
+                <!-- Contact Fields -->
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        placeholder="john.doe@example.com"
+                        aria-label="Email address"
+                        required>
+                </div>
 
-            <div class="form-group">
-                <label for="password">Password:</label>
-                <input type="password" id="password" name="password" required>
-            </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input 
+                        type="tel" 
+                        id="phone" 
+                        name="phone" 
+                        placeholder="+1 (555) 123-4567"
+                        aria-label="Phone number"
+                        required>
+                </div>
 
-            <div class="form-group">
-                <label for="phone">Phone:</label>
-                <input type="tel" id="phone" name="phone" required>
-            </div>
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        placeholder="Enter a strong password"
+                        aria-label="Password"
+                        required>
+                </div>
 
-            <div class="form-group">
-                <label for="address">Address:</label>
-                <textarea id="address" name="address" rows="3" required></textarea>
-            </div>
+                <!-- Address Field -->
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <textarea 
+                        id="address" 
+                        name="address" 
+                        placeholder="Enter your full address"
+                        aria-label="Address"
+                        required></textarea>
+                </div>
 
-            <div class="form-group">
-                <label for="dob">Date of Birth:</label>
-                <input type="date" id="dob" name="date_of_birth" required>
-            </div>
-          <div class="form-group">
-                <label for="profilePicture">Profile Picture:</label>
-                <input type="file" id="profilePicture" name="image" accept="image/*">
-                   </div>
+                <!-- Date of Birth Field -->
+                <div class="form-group">
+                    <label for="dob">Date of Birth</label>
+                    <input 
+                        type="date" 
+                        id="dob" 
+                        name="date_of_birth"
+                        aria-label="Date of birth"
+                        required>
+                </div>
 
-            <button type="submit">Register</button>
-        </form>
+                <!-- Profile Picture Field -->
+                <div class="form-group">
+                    <label for="profilePicture">Profile Picture</label>
+                    <input 
+                        type="file" 
+                        id="profilePicture" 
+                        name="image" 
+                        accept="image/*"
+                        aria-label="Profile picture">
+                </div>
+
+                <button type="submit">Register</button>
+            </form>
+
+            <div class="form-footer">
+                <p class="text-muted">Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+            </div>
+        </div>
     </div>
 </body>
 </html>

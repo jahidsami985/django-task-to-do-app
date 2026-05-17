@@ -10,7 +10,6 @@ def register(request):
 
     if request.method == 'POST':
 
-        username = request.POST.get('first_name')
         first_name = request.POST.get('first_name')
         last_name = request.POST.get('last_name')
         password = request.POST.get('password')
@@ -19,6 +18,15 @@ def register(request):
         address = request.POST.get('address')
         date_of_birth = request.POST.get('date_of_birth')
         image = request.FILES.get('image')
+        
+        # Create username from email
+        username = email.split('@')[0] if email else None
+
+        # Validate required fields
+        if not username or not password or not email or not phone:
+            return render(request, 'profile/register.html', {
+                'error': 'Please fill in all required fields'
+            })
 
         # check username exists
         if User.objects.filter(username=username).exists():
@@ -45,7 +53,7 @@ def register(request):
         )
 
         return render(request, 'profile/register.html', {
-            'message': 'User registered successfully'
+            'message': 'User registered successfully. Please login now.'
         })
 
     return render(request, 'profile/register.html')
@@ -55,26 +63,31 @@ def login_view(request):
     if request.method == 'POST':
         phone = request.POST.get('phone')
         password = request.POST.get('password')
-        try:
-                profile = Profile.objects.get(phone=phone)
-                user = authenticate(username=profile.username.username, password=password)
-                if user:
-                    login(request, user)
-                    return redirect('dashboard')
-                else:
-                    return render(request, 'login.html', {'error': 'Invalid credentials.'})
-    
-        except Profile.DoesNotExist:
-                return render(request, 'login.html', {'error': 'Phone number not found.'})
+        
+        # Validate input
+        if not phone or not password:
+            return render(request, 'profile/login.html', {'error': 'Please enter phone and password'})
+        
+        # Find profile by phone (use filter to avoid MultipleObjectsReturned)
+        profile = Profile.objects.filter(phone=phone).first()
+        
+        if profile is None:
+            return render(request, 'profile/login.html', {'error': 'Phone number not found.'})
+        
+        # Authenticate user
+        user = authenticate(username=profile.user.username, password=password)
+        
+        if user is not None and user.is_active:
+            login(request, user)
+            # Explicitly redirect to dashboard
+            return redirect('dashboard')
+        else:
+            return render(request, 'profile/login.html', {'error': 'Invalid credentials. Check your password.'})
            
-    return render(request, 'login.html')
+    return render(request, 'profile/login.html')
 
         
 
-
-
-def logout_view(request):
-    return render(request, 'profile/register.html')
 
 def user_list(request):
     users = User.objects.all()
@@ -82,10 +95,9 @@ def user_list(request):
 
 def logout_view(request):  
     logout(request)
-    return HttpResponse("Logout successful!")
+    return redirect('login')
 
 @login_required
 def dashboard(request):
-
-    return HttpResponse("welcome to our dashboard")
+    return render(request, 'profile/dashboard.html')
     
